@@ -41,5 +41,9 @@ Thumbs.db
 
 # ── Session & Incident runtime data (chat history, meta, graph pickles, telemetry)
 backend/data/sessions/
+backend/data/.settings.lock
 *.sqlite3*
 *.gpickle
+
+# ── Vercel ────────────────────────────────────────────────────────────────
+.vercel/

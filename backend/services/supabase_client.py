@@ -13,6 +13,8 @@ _TIMEOUT = 15.0
 
 
 def is_supabase_enabled() -> bool:
+    if os.getenv("PYTEST_CURRENT_TEST") or os.getenv("LOGMIND_DISABLE_SUPABASE") == "1":
+        return False
     return bool(os.getenv("SUPABASE_URL", "").strip() and os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip())
 
 
