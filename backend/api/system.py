@@ -17,8 +17,12 @@ from services.text_generation import configured_provider
 
 router = APIRouter()
 
-_REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-_EVAL_RESULTS_PATH = _REPO_ROOT / "evaluation_results.json"
+_BACKEND_DIR = Path(__file__).resolve().parent.parent
+_REPO_ROOT = _BACKEND_DIR.parent
+_EVAL_CANDIDATES = (
+    _BACKEND_DIR / "evaluation_results.json",
+    _REPO_ROOT / "evaluation_results.json",
+)
 _TEST_RATE_WINDOW_S = 60.0
 _TEST_RATE_MAX = 10
 _test_calls_by_ip: dict[str, list[float]] = defaultdict(list)
@@ -99,10 +103,11 @@ async def dashboard_summary():
 @router.get("/benchmarks", tags=["System"])
 async def benchmarks_summary():
     """Return latest evaluation metrics from evaluation_results.json."""
-    if not _EVAL_RESULTS_PATH.exists():
+    eval_path = next((p for p in _EVAL_CANDIDATES if p.exists()), None)
+    if eval_path is None:
         raise HTTPException(status_code=404, detail="evaluation_results.json not found. Run backend/evaluate.py first.")
     try:
-        data = json.loads(_EVAL_RESULTS_PATH.read_text(encoding="utf-8"))
+        data = json.loads(eval_path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise HTTPException(status_code=500, detail=f"Could not read evaluation results: {exc}") from exc
 
